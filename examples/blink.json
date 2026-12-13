@@ -1,0 +1,9 @@
+[
+  { "color": "#FF2000", "duration": 400 },
+  { "color": "#000000", "duration": 250 },
+  { "color": "#FF2000", "duration": 400 },
+  { "color": "#000000", "duration": 250 },
+  { "color": "#FF2000", "duration": 400 },
+  { "color": "#000000", "duration": 250 },
+  { "color": "#FF2000", "duration": 1500 }
+]
