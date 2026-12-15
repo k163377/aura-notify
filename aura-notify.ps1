@@ -69,10 +69,17 @@ function Invoke-Play {
         $devices = @($list.PSObject.Properties.Name | Where-Object { $_ -ne 'result' })
         Write-Log ('playing on {0}' -f ($devices -join ', '))
 
-        foreach ($s in $steps) {
-            $data = @(foreach ($d in $devices) { [ordered]@{ device = $d; range = 'all'; color = $s.Color; apply = 'true' } })
+        # Sending a color takes about 70 ms, and sometimes far longer. Follow one clock to keep the
+        # pace: a step lasts its duration including the send, and steps already over are skipped.
+        $clock = [Diagnostics.Stopwatch]::StartNew()
+        $end = 0
+        for ($i = 0; $i -lt $steps.Count; $i++) {
+            $end += $steps[$i].Duration
+            if ($clock.ElapsedMilliseconds -ge $end -and $i -lt $steps.Count - 1) { continue }
+            $data = @(foreach ($d in $devices) { [ordered]@{ device = $d; range = 'all'; color = $steps[$i].Color; apply = 'true' } })
             $null = Wait-Api (Send-Api 'PUT' '/AuraDevice' @{ data = $data })
-            Start-Sleep -Milliseconds $s.Duration
+            $rest = $end - $clock.ElapsedMilliseconds
+            if ($rest -gt 0) { Start-Sleep -Milliseconds $rest }
         }
     }
     finally {

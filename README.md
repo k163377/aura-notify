@@ -78,7 +78,7 @@ A JSON array of steps. Each step sets every LED to `color` and keeps it for `dur
 
 - To turn the LEDs off, use `#000000` (all zero).
 - Since you can pass several files, you can split effects into parts and combine them, for example a blink part twice followed by a part that holds a color.
-- Keep `duration` at 60 ms or more. ASUS recommends controlling Aura about every 60 ms ([reference](https://www.asus.com/microsite/aurareadydevportal/tips.html)). The script does not enforce this and uses shorter values as they are. Each step also takes a few more milliseconds (about 10-20 ms) to send the color.
+- `duration` includes the time to send the color: usually about 70 ms with RAM and an ARGB header, and sometimes longer. To keep the length of the effect, steps that are already over are skipped. For a smooth fade, change the color in small steps of about 75 ms. ASUS recommends controlling Aura about every 60 ms ([reference](https://www.asus.com/microsite/aurareadydevportal/tips.html)).
 - `examples/` has a few samples. Put your own effect files in `effects/`, which git ignores.
 
 ## Notes
