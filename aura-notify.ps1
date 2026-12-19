@@ -11,7 +11,7 @@
 #>
 param(
     [Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]]$Files,
-    [switch]$Release, # give the lighting back after an interrupted run
+    [switch]$Release, # release control after an interrupted run
     [switch]$Log      # write progress to %TEMP%\aura-notify.log
 )
 
@@ -60,7 +60,8 @@ function Invoke-Play {
     $null = $lock.WaitOne()
     $init = $null
     try {
-        # Taking control takes 5-6 s, so send it first and read the effect files meanwhile.
+        # Taking control is slow (4-6 s on the developer's PC), so send it first and read the
+        # effect files meanwhile.
         # The device list is only answered after that, so ask for it next.
         $init = Send-Api 'POST' '' @{ category = 'SDK' }
         $steps = @(Read-Steps)
@@ -69,8 +70,9 @@ function Invoke-Play {
         $devices = @($list.PSObject.Properties.Name | Where-Object { $_ -ne 'result' })
         Write-Log ('playing on {0}' -f ($devices -join ', '))
 
-        # Sending a color takes about 70 ms, and sometimes far longer. Follow one clock to keep the
-        # pace: a step lasts its duration including the send, and steps already over are skipped.
+        # Sending a color is slow and uneven (about 70 ms on the developer's PC, sometimes far longer).
+        # Follow one clock to keep the pace: a step lasts its duration including the send, and steps
+        # already over are skipped.
         $clock = [Diagnostics.Stopwatch]::StartNew()
         $end = 0
         for ($i = 0; $i -lt $steps.Count; $i++) {
@@ -83,7 +85,7 @@ function Invoke-Play {
         }
     }
     finally {
-        # Always give the lighting back, also after an error. Let init finish first,
+        # Always release control, also after an error. Let init finish first,
         # or the release could reach the API before it.
         if ($null -ne $init) {
             try { $init.Task.Wait() } catch { }
@@ -97,7 +99,7 @@ function Invoke-Play {
 try {
     if (-not $Release -and -not $Files) {
         Write-Output 'usage: aura-notify.ps1 <effect.json> [<effect.json> ...] [-Log]'
-        Write-Output '       aura-notify.ps1 -Release      (give the lighting back after an interrupted run)'
+        Write-Output '       aura-notify.ps1 -Release      (release control after an interrupted run)'
         exit 0
     }
     Add-Type -AssemblyName System.Net.Http

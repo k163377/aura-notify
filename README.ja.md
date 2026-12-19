@@ -1,13 +1,13 @@
 # aura-notify
 
-JSON で書いた演出を ASUS Aura のデバイスで光らせる PowerShell スクリプトです。演出のあいだだけ Armoury Crate から照明を借りるので、終わればいつもの照明に戻ります。Claude Code の hooks など、通知として使うのに向いています。
+JSON で書いた演出を ASUS Aura のデバイスで光らせる PowerShell スクリプトです。演出のあいだだけ Armoury Crate から制御を借り、終わったら返します。Claude Code の hooks など、通知として使うのに向いています。
 
 ## 導入
 
 ### 前提
 
 - Windows に Armoury Crate が入っていること（確認したのは 6.7.6）。Armoury Crate が `http://127.0.0.1:27339/AuraSDK` で提供している、Aura Ready Game SDK の REST API を使います（[資料](https://www.asus.com/microsite/aurareadygamesdk/game_sdk_restful.html)）。
-- Windows PowerShell 5.1。管理者権限は要りません。
+- Windows PowerShell 5.1。管理者権限は不要です（PC 内の Armoury Crate に HTTP でリクエストを送るだけのため）。
 
 ### インストール
 
@@ -55,7 +55,7 @@ aura-notify.ps1 effect.json
 
 - 演出ファイルは複数指定でき、指定した順に流れます（`aura-notify.ps1 a.json b.json`）。
 - うまく動かないときは `-Log` を付けると、`%TEMP%\aura-notify.log` にログを書きます。
-- 途中で止まって照明が戻らないときは、`aura-notify.ps1 -Release` で元に戻せます。
+- 途中で止まって照明が戻らないときは、`aura-notify.ps1 -Release` で解放できます。
 
 ## 演出ファイル
 
@@ -76,13 +76,15 @@ aura-notify.ps1 effect.json
 
 - 消灯は `#000000`（すべて 0）で表せます。
 - ファイルは複数指定できるので、演出をパーツに分けておき、組み合わせて使えます。例えば、点滅のパーツを 2 回並べてから、色を保つパーツを流す、といった使い方です。
-- `duration` には色を送る時間も含みます。送るのにかかる時間は、メモリと ARGB ヘッダーがある場合で普段は約 70 ms、ときにはそれ以上です。演出全体の長さを保つため、間に合わなかったステップは飛ばします。なめらかに変化させるときは、75 ms 前後のステップで少しずつ色を変えてください。ASUS は、Aura の制御をおよそ 60 ms 間隔で行うよう推奨しています（[資料](https://www.asus.com/microsite/aurareadydevportal/tips.html)）。
+- `duration` には色を送る時間も含みます。演出全体の長さを保つため、間に合わなかったステップは飛ばします。
+- 色を送るのにかかる時間は、つながっているデバイスによって変わります。開発者の環境（メモリと ARGB ヘッダーあり）では約 70 ms で、それより長くかかることもありました。なめらかに変化させるときは、この時間に合わせて少しずつ色を変えてください（開発者の環境では 75 ms ごと）。
+- ASUS の Aura SDK の資料では、約 60 ms ごとに制御することが推奨されています。ASUS 自身のソフトは 64 ms ごとに制御しているとされています（[資料](https://www.asus.com/microsite/aurareadydevportal/tips.html)）。
 - `examples/` にサンプルがあります。自分の演出ファイルは、git の管理対象外の `effects/` に置けます。
 
 ## 補足
 
-- 演出のあいだ、Armoury Crate のいつもの照明は止まります。最後のステップが終わると元に戻ります。
-- 演出が始まるのは、実行してから 6 秒ほど後です。Armoury Crate が照明を明け渡すのにそれだけかかるためです。
+- 照明を返したあとは、ASUS の資料によると「既定の演出」になります（[資料](https://www.asus.com/microsite/aurareadygamesdk/game_sdk_restful.html)）。
+- 実行してから演出が始まるまで、少し時間がかかります。開発者の環境では 4〜6 秒ほどでした。
 - 実行が重なったときは、順番に流れます。
 
 ## ライセンス
