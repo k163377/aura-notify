@@ -7,7 +7,7 @@ JSON で書いた演出を ASUS Aura のデバイスで光らせる PowerShell �
 ### 前提
 
 - Windows に Armoury Crate が入っていること（確認したのは 6.7.6）。Armoury Crate が `http://127.0.0.1:27339/AuraSDK` で提供している、Aura Ready Game SDK の REST API を使います（[資料](https://www.asus.com/microsite/aurareadygamesdk/game_sdk_restful.html)）。
-- Windows PowerShell 5.1。管理者権限は不要です（PC 内の Armoury Crate に HTTP でリクエストを送るだけのため）。
+- 管理者権限は不要です（PC 内の Armoury Crate に HTTP でリクエストを送るだけのため）。
 
 ### インストール
 
