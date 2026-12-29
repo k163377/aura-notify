@@ -9,7 +9,7 @@ A PowerShell script that plays lighting effects written in JSON on ASUS Aura dev
 ### Requirements
 
 - Windows with Armoury Crate installed (tested with 6.7.6). The script uses the REST API of the Aura Ready Game SDK that Armoury Crate serves at `http://127.0.0.1:27339/AuraSDK` ([reference](https://www.asus.com/microsite/aurareadygamesdk/game_sdk_restful.html)).
-- Windows PowerShell 5.1. No administrator rights are needed (the script only sends HTTP requests to Armoury Crate on the same PC).
+- No administrator rights are needed (the script only sends HTTP requests to Armoury Crate on the same PC).
 
 ### Installation
 

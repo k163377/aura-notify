@@ -4,7 +4,6 @@
   from Armoury Crate only while the effect plays.
   Uses the REST API of the Aura Ready Game SDK that Armoury Crate serves:
   https://www.asus.com/microsite/aurareadygamesdk/game_sdk_restful.html
-  Runs on Windows PowerShell 5.1.
 
   aura-notify.ps1 <effect.json> [<effect.json> ...] [-Log]
   aura-notify.ps1 -Release
